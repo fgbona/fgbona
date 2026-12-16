@@ -1,24 +1,8 @@
 # Galaxy Profile README Configuration
-# Copy this file to config.yml and customize it to make it your own!
 #
-# Usage:
-#   cp config.example.yml config.yml
-#   # Edit config.yml with your details
-#   python -m generator.main
-#
-# Demo mode (no API calls, uses this file directly):
-#   python -m generator.main --demo
-
-# Galaxy Profile README Configuration
-# Copy this file to config.yml and customize it to make it your own!
-#
-# Usage:
-#   cp config.example.yml config.yml
-#   # Edit config.yml with your details
-#   python -m generator.main
-#
-# Demo mode (no API calls, uses this file directly):
-#   python -m generator.main --demo
+# Regenerate locally:   python -m generator.main
+# Demo mode (no API):   python -m generator.main --demo
+# CI regenerates the SVGs on every push to config.yml or generator/**
 
 # Your GitHub username (required)
 username: fgbona
@@ -26,23 +10,25 @@ username: fgbona
 # Profile information displayed in the galaxy header
 profile:
   name: "Fernando Bona"
-  tagline: "DevSecOps Engineer • Infrastructure Architect • Automation & AI Systems"
-  company: "Calian IT & Cyber Solutions  / Utech Solutions"
-  location: "Remote (Brazil / Italy / Canada / Remote)"
+  tagline: "DevSecOps Engineer • Platform & Infrastructure Architect • Applied AI"
+  company: "Calian IT & Cyber Solutions / Utech Solutions"
+  location: "Remote (Brazil / Italy / Canada)"
   bio: |
-    DevSecOps engineer focused on building secure, scalable, and autonomous infrastructure.
-    I design and operate Kubernetes clusters, multi-cloud environments, and high-performance on-prem systems.
-    I build automation-heavy platforms (Riskentia, Elaboral) and integrate security, observability, and self-hosted AI.
+    DevSecOps engineer who builds and operates infrastructure meant to run unattended.
+    Kubernetes clusters, multi-cloud and high-performance on-prem systems, plus hardened-by-default
+    container platforms: multi-stage images, read-only rootfs, dropped capabilities and zero-downtime
+    rolling deploys behind Caddy, with pull-based CD and Prometheus/Grafana telemetry.
+    I design Python platforms (FastAPI, Flask, Celery) for healthcare and finance — electronic invoicing,
+    banking APIs, insurance claim exchange — and put LLM agents to work in day-to-day operations via MCP.
   philosophy: '"Automation is not optional — it is the foundation of reliable systems."'
 
 # Social links displayed at the bottom of the profile
 social:
-  email: "fernandobona@gmail.com,"
-  linkedin: "fgbona"
+  email: "fernandobona@gmail.com"
+  linkedin: "fbona"
   website: "https://appsec.com.br"
 
 # Galaxy arms represent your core focus areas
-# Each arm spirals out from the center with its own color and tech items
 # Available colors: "synapse_cyan", "dendrite_violet", "axon_amber"
 galaxy_arms:
   - name: "Infrastructure & Kubernetes"
@@ -51,55 +37,52 @@ galaxy_arms:
       - "Kubernetes"
       - "RKE2"
       - "Proxmox"
+      - "Docker"
+      - "Caddy"
       - "HAProxy"
       - "Linux"
       - "Networking"
-      - "Traefik"
 
   - name: "DevSecOps & Automation"
     color: "axon_amber"
     items:
-      - "Ansible"
       - "Terraform"
-      - "Docker"
+      - "Ansible"
       - "GitHub Actions"
       - "CI/CD"
       - "Hardening"
       - "WAF"
+      - "CSF/LFD"
+      - "Dependabot"
 
   - name: "Platforms, Observability & AI"
     color: "dendrite_violet"
     items:
       - "Python"
-      - "Flask"
-      - "MySQL"
+      - "FastAPI"
+      - "PostgreSQL"
       - "Redis"
       - "Celery"
-      - "Observability"
-      - "LLM"
-      - "ExoLabs"
+      - "Prometheus"
+      - "Grafana"
+      - "LLM / MCP"
 
-# Featured projects shown as constellation stars
-# Each project needs:
-#   repo: "owner/repo-name"   — GitHub repository path
-#   arm: 0-2                  — Which galaxy arm to associate with (index)
-#   description: "..."        — Short description shown on the card
+# Featured projects shown as constellation stars (the template renders the first 3)
+# Descriptions are trimmed to two lines on the card — keep them short.
 projects:
-  - repo: "fgbona/kubebeaver"
-    arm: 0
-    description: Kubernetes troubleshooting assistant that gathers cluster signals (events, logs, describe) and uses an LLM (Groq or OpenAI-compatible) to produce diagnoses, root causes, and suggested kubectl commands. FastAPI backend, React frontend."
-  
   - repo: "utechsbr/riskentia"
     arm: 2
-    description: "Severity Assessment System for ICU (SAPS3). Patient, bed, and reporting management with SMR. Validated methodology for predicting mortality in intensive care."
+    description: "ICU severity scoring (SAPS 3) with SMR reporting."
 
   - repo: "utechsbr/elaboral"
     arm: 2
-    description: "Occupational health management system with AI analytics. React, Node.js, MySQL."
+    description: "Occupational health platform with AI analytics."
 
+  - repo: "fgbona/OpenSonicX"
+    arm: 1
+    description: "Editor for Sonicake pedals, with an MCP agent for tone."
 
 # Theme color overrides (optional — defaults to deep space palette)
-# All values must be valid hex color codes (#RRGGBB)
 theme:
   void: "#080c14"              # Darkest background
   nebula: "#0f1623"            # Card backgrounds
@@ -122,10 +105,9 @@ stats:
 
 # Language display settings
 languages:
-  exclude:                     # Languages to hide from the telemetry chart
+  exclude:
     - "HTML"
     - "CSS"
-    - "Shell"
     - "Makefile"
     - "Dockerfile"
-  max_display: 8               # Maximum number of languages to show
+  max_display: 8
