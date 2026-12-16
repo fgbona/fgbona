@@ -76,7 +76,6 @@ here is what it actually does.
 | Project | What it is |
 |---|---|
 | [OpenSonicX](https://github.com/fgbona/OpenSonicX) | Editor for Sonicake pedals — web, desktop, USB MIDI and Bluetooth, with an MCP agent that builds your tone |
-| [kubebeaver](https://github.com/fgbona/kubebeaver) | Kubernetes troubleshooting assistant: gathers cluster signals, returns root causes and kubectl fixes |
 | [aegis-playbook](https://github.com/fgbona/aegis-playbook) | Versioned prompt library for operational AI, tested with promptfoo and gated in CI |
 | [galaxy-profile](https://github.com/fgbona/galaxy-profile) | The generator behind this page — GitHub profiles rendered as a galaxy |
 | [csf-post-docker](https://github.com/fgbona/csf-post-docker) | Keeps CSF firewall rules consistent across Docker containers |
