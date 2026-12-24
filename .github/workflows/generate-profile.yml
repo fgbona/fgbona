@@ -2,7 +2,7 @@ name: Generate Profile SVGs
 
 on:
   schedule:
-    - cron: "0 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
   push:
     branches: [main]   # sem isto, push em qualquer branch era rebaseado e publicado na main pelo job
