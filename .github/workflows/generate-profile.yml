@@ -2,7 +2,9 @@ name: Generate Profile SVGs
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # Só reserva: o agendador do GitHub atrasa e pula horários. Quem dispara de hora em hora
+    # é um timer externo, por workflow_dispatch.
+    - cron: "17 9 * * *"
   workflow_dispatch:
   push:
     branches: [main]   # sem isto, push em qualquer branch era rebaseado e publicado na main pelo job
@@ -18,7 +20,9 @@ concurrency:
 jobs:
   generate:
     name: Generate galaxy profile assets
-    runs-on: ubuntu-latest
+    # Runner exclusivo deste repositório. Ele é público: nunca adicionar gatilho pull_request aqui.
+    runs-on: [self-hosted, perfil]
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
@@ -27,14 +31,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      # uv e não setup-python: este só tem Python pronto para Ubuntu, e o runner é Debian
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
-          cache: "pip"
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+          enable-cache: false
 
       - name: Generate SVGs
         env:
@@ -43,7 +44,7 @@ jobs:
           # somente leitura: Issues, Pull requests e Metadata) somam o que há em repositório
           # privado: um da conta pessoal, um da organização. Sem eles, o cartão mostra só o público.
           PROFILE_TOKENS: "${{ secrets.PROFILE_TOKEN_PESSOAL }},${{ secrets.PROFILE_TOKEN_UTECHS }}"
-        run: python -m generator.main
+        run: uv run --no-project --python 3.12 --with-requirements requirements.txt python -m generator.main
 
       - name: Commit and push if changed
         shell: bash
