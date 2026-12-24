@@ -5,6 +5,7 @@ on:
     - cron: "0 * * * *"
   workflow_dispatch:
   push:
+    branches: [main]   # sem isto, push em qualquer branch era rebaseado e publicado na main pelo job
     paths:
       - "config.yml"
       - "generator/**"
