@@ -38,6 +38,10 @@ jobs:
       - name: Generate SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # O GITHUB_TOKEN do Actions só enxerga dado público. Estes dois tokens (fine-grained,
+          # somente leitura: Issues, Pull requests e Metadata) somam o que há em repositório
+          # privado: um da conta pessoal, um da organização. Sem eles, o cartão mostra só o público.
+          PROFILE_TOKENS: "${{ secrets.PROFILE_TOKEN_PESSOAL }},${{ secrets.PROFILE_TOKEN_UTECHS }}"
         run: python -m generator.main
 
       - name: Commit and push if changed

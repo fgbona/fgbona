@@ -21,6 +21,15 @@ class GitHubAPI:
         self.headers = {"Accept": "application/vnd.github.v3+json"}
         if self.token:
             self.headers["Authorization"] = f"Bearer {self.token}"
+        # Extra tokens (PROFILE_TOKENS, comma-separated) that can read private repos.
+        # The Actions GITHUB_TOKEN only sees public data, so issues/PRs/repos in private
+        # repos would be left out. Use one token per owner (user, each org): their private
+        # repos must not overlap, because the private counts are summed.
+        self.extra_tokens = [
+            t.strip()
+            for t in os.environ.get("PROFILE_TOKENS", "").replace("\n", ",").split(",")
+            if t.strip()
+        ]
 
     def _request(self, method: str, url: str, **kwargs) -> requests.Response:
         """Make an HTTP request with rate-limit awareness and retry.
@@ -55,9 +64,48 @@ class GitHubAPI:
 
     def fetch_stats(self) -> dict:
         """Fetch user statistics. Uses GraphQL if token available, REST otherwise."""
-        if self.token:
-            return self._fetch_stats_graphql()
-        return self._fetch_stats_rest()
+        stats = self._fetch_stats_graphql() if self.token else self._fetch_stats_rest()
+        if self.extra_tokens:
+            self._add_private_counts(stats)
+        return stats
+
+    def _add_private_counts(self, stats: dict) -> None:
+        """Replace issues/PRs/repos with public + private (as seen by each extra token)."""
+        u = self.username
+        totals = {
+            "issues": self._search_count(f"author:{u} type:issue is:public"),
+            "prs": self._search_count(f"author:{u} type:pr is:public"),
+            "repos": stats["repos"],
+        }
+        for token in self.extra_tokens:
+            headers = {**self.headers, "Authorization": f"Bearer {token}"}
+            totals["issues"] += self._search_count(f"author:{u} type:issue is:private", headers)
+            totals["prs"] += self._search_count(f"author:{u} type:pr is:private", headers)
+            totals["repos"] += self._private_repo_count(headers)
+        for key, value in totals.items():
+            # A failed lookup returns 0; never show less than what was already known.
+            stats[key] = max(stats[key], value)
+
+    def _private_repo_count(self, headers: dict) -> int:
+        """Private repos owned by the user that this token can see."""
+        query = """
+        query($username: String!) {
+          user(login: $username) {
+            repositories(ownerAffiliations: OWNER, privacy: PRIVATE) { totalCount }
+          }
+        }
+        """
+        try:
+            resp = self._request(
+                "POST",
+                self.GRAPHQL_URL,
+                headers=headers,
+                json={"query": query, "variables": {"username": self.username}},
+            )
+            return resp.json()["data"]["user"]["repositories"]["totalCount"]
+        except (requests.exceptions.RequestException, ValueError, KeyError, TypeError) as e:
+            logger.warning("Could not count private repos (%s)", e)
+            return 0
 
     def _fetch_stats_graphql(self) -> dict:
         """Fetch stats via GraphQL for accurate counts including private contributions."""
@@ -183,13 +231,14 @@ class GitHubAPI:
                 break
             page += 1
 
-    def _search_count(self, query: str) -> int:
+    def _search_count(self, query: str, headers: dict = None) -> int:
         """Use the GitHub Search API to get a total_count for a query."""
         try:
             resp = self._request(
                 "GET",
                 f"{self.REST_URL}/search/issues",
                 params={"q": query, "per_page": 1},
+                **({"headers": headers} if headers else {}),
             )
             if resp.status_code == 200:
                 return resp.json().get("total_count", 0)
